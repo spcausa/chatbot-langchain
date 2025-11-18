@@ -1,0 +1,107 @@
+This steps helps us to learn how to use the langchain etc.
+But with langchain many things will get automatic , means its hard for users to know many details.
+So always try the manual version of the chatbot( Please refer in this directory a different repo name like chatbot-manual or chatbot_manual etc)
+
+Now Njoy the LangChain :)
+
+Note: What you need: Same like manual version -> MAC, with ollama.
+
+First read the Major components.
+Next you can clone the full repo, Some steps given below too.
+
+
+===============
+
+Major Components (LangChain Chatbot Version)
+
+Component: 1. Scraper / Crawler
+  Purpose: Fetch main page content (and optionally child/internal links)
+  Tech: requests, BeautifulSoup4 for HTML parsing; WebBaseLoader from LangChain to simplify loading from URLs
+
+  Notes:
+  Supports multi-page crawling if extended with depth.
+  Produces clean text ready for chunking and embeddings.
+
+Component: 2. Text Cleaning + Chunking
+  Purpose: Remove HTML artifacts, clean text, and split into manageable pieces for embedding
+  Tech: langchain.text_splitter.RecursiveCharacterTextSplitter
+
+  Notes:
+  Handles sentence boundaries, paragraphs, and overlaps intelligently.
+  Chunks are typically 500–1000 characters with 100–200 character overlap for context retention.
+
+Component: 3. Embedding Generation
+  Purpose: Convert text chunks into numeric vectors for semantic search
+  Tech: langchain_community.embeddings.OllamaEmbeddings (embedding model: nomic-embed-text)
+
+  Notes:
+  Local embedding using Ollama avoids paid API keys.
+  Embeddings are used for similarity search in FAISS.
+
+Component: 4. Vector Store
+  Purpose: Save embeddings and retrieve most relevant chunks efficiently
+  Tech: langchain_community.vectorstores.FAISS
+
+  Notes:
+  Can save/load index to disk to avoid recomputation.
+  Provides fast nearest-neighbor search for retrieved chunks.
+
+Component: 5. Query Interface (RAG)
+  Purpose: Answer user questions based on retrieved relevant chunks
+  Tech: langchain.chains.RetrievalQA, langchain_community.llms.Ollama
+
+  Notes:
+  Combines retriever (FAISS) + LLM (Ollama) in a single chain.
+  Uses .invoke() for queries (modern LangChain API).
+  Supports retrieval-augmented generation for precise answers.
+
+Component: 6. Chat UI (Optional)
+  Purpose: Provide interactive interface for user queries
+  Tech: Command-line interface (current), optional: Streamlit, Gradio, Flask
+
+  Notes:
+  Current implementation uses terminal input/output.
+  Can be extended to a web UI while reusing the same LangChain RAG pipeline.
+
+Optional Optimization (Not Yet Enabled).
+
+  Save/load FAISS index to avoid embedding every run (reduces startup time from ~30–40s to <3s).
+
+  Multi-page crawling to include full site knowledge.
+===============
+
+
+
+
+#Step1 : Enviroment setup
+python3 -m venv chatbot_env
+source chatbot_env/bin/activate
+pip install --upgrade pip
+
+
+#Step2 :  A core library install beautifulsoup4
+pip3 install langchain langchain-community faiss-cpu
+[ I got into some pip3 issue, did following:
+  python3 -m pip install --upgrade pip setuptools wheel
+  pip install "packaging<25,>=23.2" --force-reinstall
+  pip check
+  => No Broken requirement found <--- Should display
+]
+
+pip install beautifulsoup4 requests
+
+#Step3: If not cloned, then copy paste file scraper.py
+
+
+Step4: If not fully clones, then Create a file like langchain_chatbot.py and copy paste the content.
+
+Step5: When you run above program, you may need some missing lib etc for Ollama
+Solve those. I did following in ENV itself:
+[
+ollama pull nomic-embed-text
+
+This downloads the embedding model Ollama uses for converting text to vectors (needed by FAISS).
+ Time: ~20–60 seconds depending on your internet speed.
+ Disk space: ~300–500 MB.
+]
+
